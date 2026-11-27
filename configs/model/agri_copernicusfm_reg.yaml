@@ -1,0 +1,25 @@
+defaults:
+  - base_model
+
+model_type: agri_copernicusfm
+task: regression
+model_size: base
+image_resolution: 224
+embed_dim: 768
+pretrained_path: "agri_copernicusfm_backbone.pth"
+out_features: true
+freeze_backbone: false
+full_finetune: true
+drop_path_rate: 0.1
+intermediate_indices: [2, 5, 8, 11]
+
+# Stats specifically derived from agri_crop_seg_summer_v2 dataset
+band_stats:
+  mean: [
+    -11.81, -20.52, # S1
+    2240.5, 2035.6, 1895.6, 1994.7, 2217.4, 2856.3, 3214.8, 3119.4, 3395.0, 1302.0, 33.0, 1939.4, 1390.8 # S2
+  ]
+  std: [
+    3.78, 5.09, # S1
+    1710.7, 1781.2, 1650.0, 1933.6, 1911.0, 1723.7, 1695.2, 1629.6, 1665.8, 942.1, 78.9, 885.1, 802.2 # S2
+  ]

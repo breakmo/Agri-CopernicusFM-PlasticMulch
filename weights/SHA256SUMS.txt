@@ -1,0 +1,2 @@
+ac92441fc49127a102b4dd4985821fe3c740cd167691b719e14915d11f211c6a  agri_copernicusfm_backbone.pth
+a1b8aae4f8ae9d6e0d2e251bae140c64e46cff0e21d0fe07de8e4448e9a8fd0a  agri_copernicusfm_mulch.pth

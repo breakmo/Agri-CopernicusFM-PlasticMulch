@@ -1,0 +1,29 @@
+# Byte-compiled / caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+
+# Model checkpoints & large binary weights (distribute via GitHub Releases / Hugging Face)
+weights/*.pth
+weights/*.pt
+weights/*.ckpt
+weights/*.safetensors
+*.ckpt
+
+# Data & runtime outputs
+data/
+outputs/
+lightning_logs/
+wandb/
+*.log
+*.tif
+*.tiff
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

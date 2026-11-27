@@ -1,0 +1,83 @@
+# @package _global_
+
+defaults:
+  - model: agri_copernicusfm_reg
+  - _self_
+
+# Experiment
+experiment_name: "agri_copernicusfm_mulch"
+seed: 42
+num_gpus: 1
+num_workers: 4
+use_amp: true
+output_dir: "outputs/${experiment_name}"
+
+# Task
+task: "regression"
+strategy: "auto"
+pin_mem: true
+resume: null
+warm_start_ckpt: null
+fast_dev_run: false
+
+# One-Stage End-to-End Full Fine-Tuning Hyperparameters
+batch_size: 8
+accumulate_grad_batches: 1
+epochs: 30
+warmup_epochs: 3
+lr: 3e-5
+min_lr: 1e-6
+weight_decay: 0.05
+
+model:
+  freeze_backbone: false
+  full_finetune: true
+
+# Dataset (replace paths or override via Hydra CLI)
+dataset:
+  dataset_type: "custom_fuzzy_regression"
+  dataset_name: "plastic_mulch_regression"
+
+  csv_files:
+    train: "data/processed_fuzzy_dataset/train.csv"
+    val:   "data/processed_fuzzy_dataset/val.csv"
+    test:  "data/processed_fuzzy_dataset/test.csv"
+
+  label_column: "label_path"
+  mask_column:  "mask_path"
+  prefer_l1c:   true
+  csv_columns:
+    grid:    "grid_location"
+    s1_path: "processed_s1_path"
+    s2_path: "processed_s2_l1c_path"
+    date_s1: "date_s1"
+    date_s2: "date_s2"
+
+  image_resolution: 224
+  num_classes: 1
+  num_channels: 15
+  sensor_mix: "s1s2"
+  input_mode: "spectral"
+  kernel_size: 16
+  random_flip: true
+  validate_files: false
+
+  pamr:
+    enabled: false
+
+  band_stats:
+    mean: ${model.band_stats.mean}
+    std:  ${model.band_stats.std}
+
+  # Spectral wavelengths (nm): 2x Sentinel-1 SAR (3750 nm) + 13x Sentinel-2 L1C (B1..B12)
+  band_wavelengths: [
+    3750, 3750,
+    443, 490, 560, 665, 705, 740, 783, 842, 865, 945, 1375, 1610, 2190
+  ]
+  band_bandwidths: [
+    1000000000, 1000000000,
+    20, 65, 35, 30, 15, 15, 20, 115, 20, 20, 30, 90, 180
+  ]
+
+  key: "s1s2"
+  language_embed: null

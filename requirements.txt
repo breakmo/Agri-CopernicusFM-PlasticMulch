@@ -1,0 +1,20 @@
+# Core Deep Learning
+torch>=2.0.0
+torchvision
+lightning>=2.0.0
+torchmetrics
+timm
+einops
+mmsegmentation
+
+# Geospatial & Scientific Computing
+rasterio
+numpy
+pandas
+pyyaml
+matplotlib
+Pillow
+
+# Configuration Management
+hydra-core
+omegaconf
