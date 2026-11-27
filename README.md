@@ -1,22 +1,51 @@
-# Agri-CopernicusFM: Domain-Adapted Agricultural Foundation Model & Sub-Pixel Plastic Mulch Mapping
+# PhysFM-PMF & Agri-CopernicusFM: Sub-Pixel Plastic Mulch Fraction Mapping
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-EE4C2C.svg)](https://pytorch.org/)
 [![Sentinel-1/2](https://img.shields.io/badge/Sensors-Sentinel--1%20%2B%20Sentinel--2%20L1C-009688.svg)]()
 
-Official model code, reproducible training pipeline, and dual-purpose released weights for **Agri-CopernicusFM**:
-1. **`agri_copernicusfm_backbone.pth`** — Domain-adapted continued-pretraining agricultural foundation backbone (pure ViT-Base encoder) for general multi-modal remote sensing feature extraction and custom downstream fine-tuning.
-2. **`agri_copernicusfm_mulch.pth`** — End-to-end one-stage fine-tuned model for **10 m continuous sub-pixel agricultural plastic mulch fractional coverage mapping** (`[0.0, 1.0]`).
+Official model code, reproducible training pipeline, and dual-purpose pretrained weights for **Agri-CopernicusFM** within the **PhysFM-PMF** (Physics-Guided Weakly Supervised Foundation Model for Plastic Mulch Fraction) framework.
 
 ---
 
-## Highlights
+## Overview
 
-- **Multi-Modal Agricultural Foundation Backbone**: Built on CopernicusFM ViT-Base (`139.45M` encoder parameters) continue-pretrained on agricultural Sentinel-1/2 scenes. Jointly encodes **15 spectral/SAR channels** via a dynamic spectral hypernetwork and **4D spatiotemporal metadata** (WGS84 lon/lat, phenological day-of-year, patch area) via Fourier expansions.
-- **Physics-Informed Weak Supervision**: One-stage end-to-end full fine-tuning (`180.58M` total parameters with `Feature2Pyramid` + `UPerHead` + `FCNHead`) supervised by multi-temporal phenological weak labels with `MaskedWeightedMSELoss` (dynamic target weighting + hard-negative suppression).
-- **Dual-Weight Flexibility & Safety**: Supports both standalone foundation feature extraction (`AgriCopernicusFMBackbone`) and ready-to-use plastic mulch mapping (`AgriCopernicusFMPredictor`), with built-in `weight_type` guardrails to prevent accidental mismatch.
-- **Large-Scene Seamless GeoTIFF Inference**: Row-strip streaming sliding-window inference with 2D Hanning overlap blending, automatic radiometric scaling, dual-sensor NoData handling, and physics-based MNDWI water gating.
+Accurate 10-m estimation of **continuous sub-pixel Plastic Mulch Fraction (PMF)** across arid and semi-arid farmlands is critical for regional plastic residue accounting, film-laying frequency tracking, mulched-crop discrimination, and surface hydrological parameterization. However, operational mapping faces two long-standing bottlenecks:
+- Conventional 10-m approaches typically simplify mixed pixels into coarse **binary maps** (mulch vs. non-mulch), losing sub-pixel coverage information.
+- Continuous sub-pixel regression lacks scalable pixel-level ground truth and suffers from severe **spectral confusion** over bright saline or irrigated soils.
+
+**PhysFM-PMF** addresses both challenges by combining annotation-free physics weak supervision with a cropland-adapted multimodal foundation model (**Agri-CopernicusFM**):
+
+```text
+Co-registered Sentinel-1 (VV/VH) + Sentinel-2 L1C (13 bands) + Spatiotemporal Metadata
+   │
+   ├──► [1. Physics Weak Supervision]
+   │      Sequential 3-endmember unmixing (bounded index space) + cascaded spatiotemporal QC
+   │      ──► Continuous PMF weak labels & reliability masks (14,391 patches, zero manual labels)
+   │
+   └──► [2. Agri-CopernicusFM (Cropland-Adapted Foundation Model)]
+          • 15-channel optical–SAR dynamic spectral hypernetwork
+          • Dynamic image-level scale + WGS84 coordinate + phenological time Fourier encoding
+          • Unsupervised continued pre-training on 1.15M cropland patches ──► agri_copernicusfm_backbone.pth
+          • End-to-end fine-tuning (Feature2Pyramid + UPerHead + FCNHead)
+            under quality-masked weighted MSE loss ────────────────────────► agri_copernicusfm_mulch.pth
+```
+
+### What's Included in This Release
+
+1. **`agri_copernicusfm_backbone.pth`** (`139.45M` params, `532.03 MB`) — Pure ViT-Base encoder continue-pretrained on **1.15 million cropland patches**, ready for general agricultural multimodal feature extraction and downstream fine-tuning.
+2. **`agri_copernicusfm_mulch.pth`** (`180.58M` params, `688.93 MB`) — Full end-to-end fine-tuned PMF regressor for out-of-the-box 10-m continuous `[0.0, 1.0]` plastic mulch mapping and cross-region transfer.
+3. **Production-Ready Inference & Training Code** — Memory-bounded row-strip streaming GeoTIFF tiling with 2D Hanning seamless mosaicking, automatic radiometric scaling, MNDWI water gating, and Hydra-based reproducible fine-tuning.
+
+---
+
+## Key Capabilities & Findings
+
+- **Cropland-Adapted Multimodal Backbone**: Extends Copernicus-FM to 15 co-registered optical–SAR bands, replaces fixed single-patch area metadata with **dynamic image-level scale encoding**, and strengthens agricultural representation via continued pre-training on 1.15M cropland patches.
+- **Strong Label-Noise Suppression**: Compared with the supervisory physical weak labels (RMSE = `19.14%`, bias = `+0.1378`), end-to-end fine-tuned **Agri-CopernicusFM** reduces RMSE by **8.13 percentage points** (`11.01%`) and cuts positive bias by **74.2%** (`+0.0355`) on independent reference plots.
+- **Outperforms Major Remote Sensing Baselines**: Consistently surpasses official Copernicus-FM (`11.27%`), ViT-Base (`11.80%`), DOFA (`11.96%`), and SatMAE (`13.57%`) under identical evaluation protocols.
+- **Dual-Weight Safety & Ease of Use**: Dedicated `AgriCopernicusFMBackbone` (feature extraction) and `AgriCopernicusFMPredictor` (PMF mapping) interfaces with built-in `weight_type` guardrails to prevent accidental checkpoint mismatch.
 
 ---
 
@@ -24,14 +53,14 @@ Official model code, reproducible training pipeline, and dual-purpose released w
 
 Evaluated on **100 independent 10 m × 10 m plots** with sub-decimeter aerial/UAV orthophoto ground truth verified via manual review:
 
-| Model / Baseline | $R^2$ ↑ | RMSE ↓ | MAE ↓ | Bias | 
-| :--- | :---: | :---: | :---: | :---: |
-| Weak Label (Physics Unmixing) | -0.4448 | 19.14% | 15.22% | +0.1378 |
-| SatMAE (ViT-Large) | 0.2738 | 13.57% | 10.42% | +0.0358 |
-| DOFA (ViT-Base) | 0.4356 | 11.96% | 9.27% | +0.0379 |
-| ViT-Base (15-band) | 0.4509 | 11.80% | 8.70% | +0.0158 |
-| CopernicusFM (Official) | 0.4985 | 11.27% | 8.79% | +0.0380 |
-| **Agri-CopernicusFM (Ours)** | **0.5218** | **11.01%** | **8.30%** | **+0.0355** |
+| Model / Baseline | $R^2$ ↑ | RMSE ↓ | MAE ↓ | Bias | Training Paradigm |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| Weak Label (Physics Unmixing) | -0.4448 | 19.14% | 15.22% | +0.1378 | Unsupervised 2D simplex unmixing |
+| SatMAE (ViT-Large) | 0.2738 | 13.57% | 10.42% | +0.0358 | Head-Only (frozen backbone) |
+| DOFA (ViT-Base) | 0.4356 | 11.96% | 9.27% | +0.0379 | One-Stage full fine-tuning |
+| ViT-Base (15-band) | 0.4509 | 11.80% | 8.70% | +0.0158 | One-Stage full fine-tuning |
+| CopernicusFM (Official) | 0.4985 | 11.27% | 8.79% | +0.0380 | One-Stage full fine-tuning |
+| **Agri-CopernicusFM (Ours)** | **0.5218** | **11.01%** | **8.30%** | **+0.0355** | **Continue-pretrained + full fine-tuning** |
 
 <p align="center">
   <img src="assets/scatter_comparison.png" alt="Scatter Comparison of Models" width="96%"/>
