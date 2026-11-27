@@ -24,14 +24,14 @@ Official model code, reproducible training pipeline, and dual-purpose released w
 
 Evaluated on **100 independent 10 m × 10 m plots** with sub-decimeter aerial/UAV orthophoto ground truth verified via manual review:
 
-| Model / Baseline | $R^2$ ↑ | RMSE ↓ | MAE ↓ | Bias | Training Paradigm |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| Weak Label (Physics Unmixing) | -0.4448 | 19.14% | 15.22% | +0.1378 | Unsupervised 2D simplex unmixing |
-| SatMAE (ViT-Large) | 0.2738 | 13.57% | 10.42% | +0.0358 | Head-Only (frozen backbone) |
-| DOFA (ViT-Base) | 0.4356 | 11.96% | 9.27% | +0.0379 | One-Stage full fine-tuning |
-| ViT-Base (15-band) | 0.4509 | 11.80% | 8.70% | +0.0158 | One-Stage full fine-tuning |
-| CopernicusFM (Official) | 0.4985 | 11.27% | 8.79% | +0.0380 | One-Stage full fine-tuning |
-| **Agri-CopernicusFM (Ours)** | **0.5218** | **11.01%** | **8.30%** | **+0.0355** | **Continue-pretrained + full fine-tuning** |
+| Model / Baseline | $R^2$ ↑ | RMSE ↓ | MAE ↓ | Bias | 
+| :--- | :---: | :---: | :---: | :---: |
+| Weak Label (Physics Unmixing) | -0.4448 | 19.14% | 15.22% | +0.1378 |
+| SatMAE (ViT-Large) | 0.2738 | 13.57% | 10.42% | +0.0358 |
+| DOFA (ViT-Base) | 0.4356 | 11.96% | 9.27% | +0.0379 |
+| ViT-Base (15-band) | 0.4509 | 11.80% | 8.70% | +0.0158 |
+| CopernicusFM (Official) | 0.4985 | 11.27% | 8.79% | +0.0380 |
+| **Agri-CopernicusFM (Ours)** | **0.5218** | **11.01%** | **8.30%** | **+0.0355** |
 
 <p align="center">
   <img src="assets/scatter_comparison.png" alt="Scatter Comparison of Models" width="96%"/>
